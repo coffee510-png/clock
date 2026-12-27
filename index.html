@@ -46,15 +46,15 @@
 
   #time {
     display: inline-block;
-    color: #f0f0f0;
+    color: #ffffff;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-weight: 500;
+    font-weight: 700;
     line-height: 0.96;
     white-space: nowrap;
     vertical-align: middle;
   }
 
-  /* Flip card mode (default): Fliqlo-inspired matte dark tiles with crisp center split */
+  /* Flip card mode (default): ultra-dark matte tiles with crisp center split */
   .tile {
     display: inline-block;
     position: relative;
@@ -63,11 +63,12 @@
     min-width: 1.24em;
   }
   .style-flip .tile {
-    background: #1d1d1d;
+    background: #0a0a0a;
+    border: 1px solid rgba(255,255,255,0.06);
     border-radius: 0.12em;
     padding: 0.08em 0.07em;
     margin: 0 0.01em;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.09);
+    box-shadow: none;
   }
   .style-flip .tile .split {
     display: block;
@@ -160,16 +161,16 @@
     margin-left: 12px;
   }
 
-  /* Brightness dim levels */
-  .dim-night #time { color: #c0c0c0; }
-  .dim-night.style-flip .tile { background: #141414; }
-  .dim-night .colon .dot { background: #a0a0a0; }
-  .dim-night #sub { color: #6e6e6e; }
+  /* Brightness dim levels: pure pitch-black background, crisp non-hazy digits */
+  .dim-night #time { color: #d0d0d0; }
+  .dim-night.style-flip .tile { background: #050505; border-color: rgba(255,255,255,0.05); }
+  .dim-night .colon .dot { background: #b8b8b8; }
+  .dim-night #sub { color: #7e7e7e; }
 
-  .dim-sleep #time { color: #8c684a; }
-  .dim-sleep.style-flip .tile { background: #0e0b08; }
-  .dim-sleep .colon .dot { background: #6b503a; }
-  .dim-sleep #sub, .dim-sleep #ampm, .dim-sleep #sec { color: #634a35; }
+  .dim-sleep #time { color: #a8a8a8; }
+  .dim-sleep.style-flip .tile { background: #000000; border-color: rgba(255,255,255,0.04); }
+  .dim-sleep .colon .dot { background: #888888; }
+  .dim-sleep #sub, .dim-sleep #ampm, .dim-sleep #sec { color: #666666; }
 
   #hud {
     position: fixed;
