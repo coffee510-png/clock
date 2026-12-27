@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="시계">
+<title>탁상시계</title>
+<style type="text/css">
+  * {
+    margin: 0;
+    padding: 0;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #000000;
+    color: #f2f2f2;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  #stage {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: #000000;
+    overflow: hidden;
+  }
+  #wrap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    text-align: center;
+    white-space: nowrap;
+    -webkit-transform-origin: center center;
+    transform-origin: center center;
+  }
+  #time {
+    color: #f2f2f2;
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -2px;
+    white-space: nowrap;
+  }
+  #time .colon {
+    display: inline-block;
+    padding: 0 4px;
+    -webkit-transition: opacity 0.35s ease;
+    transition: opacity 0.35s ease;
+  }
+  #time .colon.dim {
+    opacity: 0.22;
+  }
+  #time .sec {
+    font-size: 0.34em;
+    color: #9e9e9e;
+    margin-left: 8px;
+    vertical-align: baseline;
+  }
+  #time .ampm {
+    font-size: 0.2em;
+    color: #b0b0b0;
+    margin-right: 10px;
+    vertical-align: super;
+  }
+  #date {
+    margin-top: 14px;
+    color: #8a8a8a;
+    font-weight: 300;
+    letter-spacing: 2px;
+  }
+  .dim-night #time { color: #b8b8b8; }
+  .dim-night #date { color: #666666; }
+  .dim-sleep #time { color: #7a5c44; }
+  .dim-sleep #date { color: #4d3a2b; }
+
+  #hud {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 18px;
+    text-align: center;
+    background: rgba(24, 24, 24, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 10px 8px;
+    display: none;
+    z-index: 30;
+  }
+  #hud.open {
+    display: block;
+  }
+  .btn {
+    display: inline-block;
+    margin: 4px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #eeeeee;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 10px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .btn.on {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    font-weight: 600;
+  }
+  #hint {
+    position: fixed;
+    top: 14px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div id="hint">화면을 터치하면 방향·밝기 설정이 떠요</div>
+    <div id="wrap">
+      <div id="time">
+        <span class="ampm" id="ampm" style="display:none"></span><span id="hh">00</span><span class="colon" id="colon">:</span><span id="mm">00</span><span class="sec" id="sec" style="display:none">00</span>
+      </div>
+      <div id="date" style="display:none"></div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <button type="button" class="btn" id="btnRot">방향: 90°</button>
+    <button type="button" class="btn" id="btnCrack">금 피하기: 켬</button>
+    <button type="button" class="btn" id="btn24">24시간</button>
+    <button type="button" class="btn" id="btnSec">초: 끔</button>
+    <button type="button" class="btn" id="btnDate">날짜: 끔</button>
+    <button type="button" class="btn" id="btnDim">밝기: 보통</button>
+  </div>
+
+<script type="text/javascript">
+(function() {
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('wrap');
+  var timeEl = document.getElementById('time');
+  var dateEl = document.getElementById('date');
+  var hhEl = document.getElementById('hh');
+  var mmEl = document.getElementById('mm');
+  var ssEl = document.getElementById('sec');
+  var colonEl = document.getElementById('colon');
+  var ampmEl = document.getElementById('ampm');
+  var hud = document.getElementById('hud');
+  var hint = document.getElementById('hint');
+
+  var btnRot = document.getElementById('btnRot');
+  var btnCrack = document.getElementById('btnCrack');
+  var btn24 = document.getElementById('btn24');
+  var btnSec = document.getElementById('btnSec');
+  var btnDate = document.getElementById('btnDate');
+  var btnDim = document.getElementById('btnDim');
+
+  function read(k, d) {
+    try {
+      var v = window.localStorage.getItem(k);
+      return v === null ? d : v;
+    } catch (e) {
+      return d;
+    }
+  }
+  function write(k, v) {
+    try {
+      window.localStorage.setItem(k, String(v));
+    } catch (e) {}
+  }
+
+  var state = {
+    rot: read('c_rot', '90'),     // '90' | '270' | '0'
+    crack: read('c_crack', '1'),  // '1' (away from bottom-right) | '0'
+    h24: read('c_24h', '1'),      // '1' | '0'
+    sec: read('c_sec', '0'),      // '0' | '1'
+    date: read('c_date', '0'),    // '0' | '1'
+    dim: read('c_dim', 'normal')  // 'normal' | 'night' | 'sleep'
+  };
+
+  var hudTimer = null;
+  var lastMin = -1;
+  var driftIdx = 0;
+  var DRIFT = [[0,0],[3,2],[2,-3],[-3,-2],[-2,3]];
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function getAngle() {
+    var w = window.innerWidth || document.documentElement.clientWidth || 768;
+    var h = window.innerHeight || document.documentElement.clientHeight || 1024;
+    if (state.rot === '0') return 0;
+    if (w > h) return 0;
+    return state.rot === '270' ? -90 : 90;
+  }
+
+  function applyTransform(dx, dy) {
+    var w = window.innerWidth || document.documentElement.clientWidth || 768;
+    var h = window.innerHeight || document.documentElement.clientHeight || 1024;
+    var ang = getAngle();
+    var ox = 0;
+    var oy = 0;
+    if (state.crack === '1') {
+      ox = -Math.round(w * 0.06);
+      oy = -Math.round(h * 0.06);
+    }
+    var tx = ox + (dx || 0);
+    var ty = oy + (dy || 0);
+    var tf = 'translate(-50%, -50%) translate(' + tx + 'px, ' + ty + 'px) rotate(' + ang + 'deg)';
+    wrap.style.webkitTransform = tf;
+    wrap.style.transform = tf;
+  }
+
+  function layout() {
+    var w = window.innerWidth || document.documentElement.clientWidth || 768;
+    var h = window.innerHeight || document.documentElement.clientHeight || 1024;
+    var ang = getAngle();
+    var rotated = Math.abs(ang) === 90;
+    var availW = rotated ? h : w;
+    var availH = rotated ? w : h;
+
+    var chars = 3.05;
+    if (state.sec === '1') chars += 0.85;
+    if (state.h24 === '0') chars += 0.55;
+
+    var padW = state.crack === '1' ? 0.82 : 0.90;
+    var padH = state.date === '1' ? 0.58 : 0.72;
+
+    var byW = (availW * padW) / (chars * 0.68);
+    var byH = availH * padH;
+    var fs = Math.floor(byW < byH ? byW : byH);
+    if (fs < 48) fs = 48;
+
+    timeEl.style.fontSize = fs + 'px';
+    dateEl.style.fontSize = Math.max(20, Math.floor(fs * 0.14)) + 'px';
+
+    var d = DRIFT[driftIdx];
+    applyTransform(d[0], d[1]);
+  }
+
+  function setBtn(el, text, on) {
+    el.innerHTML = text;
+    el.className = on ? 'btn on' : 'btn';
+  }
+
+  function applyUI() {
+    stage.className = 'dim-' + state.dim;
+    ssEl.style.display = state.sec === '1' ? 'inline' : 'none';
+    ampmEl.style.display = state.h24 === '0' ? 'inline' : 'none';
+    dateEl.style.display = state.date === '1' ? 'block' : 'none';
+
+    setBtn(btnRot, '방향: ' + (state.rot === '90' ? '옆으로 90°' : (state.rot === '270' ? '반대 90°' : '기본')), state.rot !== '0');
+    setBtn(btnCrack, '금 피하기: ' + (state.crack === '1' ? '켬' : '끔'), state.crack === '1');
+    setBtn(btn24, state.h24 === '1' ? '24시간' : '12시간', false);
+    setBtn(btnSec, '초: ' + (state.sec === '1' ? '켬' : '끔'), state.sec === '1');
+    setBtn(btnDate, '날짜: ' + (state.date === '1' ? '켬' : '끔'), state.date === '1');
+    setBtn(btnDim, '밝기: ' + (state.dim === 'normal' ? '보통' : (state.dim === 'night' ? '야간' : '취침')), state.dim !== 'normal');
+
+    layout();
+    tick();
+  }
+
+  function tick() {
+    var now = new Date();
+    var h = now.getHours();
+    var m = now.getMinutes();
+    var s = now.getSeconds();
+
+    if (state.h24 === '0') {
+      ampmEl.innerHTML = h < 12 ? '오전' : '오후';
+      h = h % 12;
+      if (h === 0) h = 12;
+      hhEl.innerHTML = String(h);
+    } else {
+      hhEl.innerHTML = pad2(h);
+    }
+    mmEl.innerHTML = pad2(m);
+    ssEl.innerHTML = pad2(s);
+
+    colonEl.className = (s % 2 === 1) ? 'colon dim' : 'colon';
+
+    if (m !== lastMin) {
+      lastMin = m;
+      dateEl.innerHTML = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 (' + DAYS[now.getDay()] + ')';
+      if (m % 2 === 0) {
+        driftIdx = (driftIdx + 1) % DRIFT.length;
+        var d = DRIFT[driftIdx];
+        applyTransform(d[0], d[1]);
+      }
+    }
+  }
+
+  function showHud() {
+    hint.style.display = 'none';
+    hud.className = 'open';
+    if (hudTimer) clearTimeout(hudTimer);
+    hudTimer = setTimeout(function() {
+      hud.className = '';
+    }, 5000);
+  }
+
+  stage.onclick = function() {
+    if (hud.className === 'open') {
+      hud.className = '';
+      if (hudTimer) clearTimeout(hudTimer);
+    } else {
+      showHud();
+    }
+  };
+
+  hud.onclick = function(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    showHud();
+  };
+
+  btnRot.onclick = function() {
+    state.rot = state.rot === '90' ? '270' : (state.rot === '270' ? '0' : '90');
+    write('c_rot', state.rot);
+    applyUI();
+  };
+  btnCrack.onclick = function() {
+    state.crack = state.crack === '1' ? '0' : '1';
+    write('c_crack', state.crack);
+    applyUI();
+  };
+  btn24.onclick = function() {
+    state.h24 = state.h24 === '1' ? '0' : '1';
+    write('c_24h', state.h24);
+    applyUI();
+  };
+  btnSec.onclick = function() {
+    state.sec = state.sec === '1' ? '0' : '1';
+    write('c_sec', state.sec);
+    applyUI();
+  };
+  btnDate.onclick = function() {
+    state.date = state.date === '1' ? '0' : '1';
+    write('c_date', state.date);
+    applyUI();
+  };
+  btnDim.onclick = function() {
+    state.dim = state.dim === 'normal' ? 'night' : (state.dim === 'night' ? 'sleep' : 'normal');
+    write('c_dim', state.dim);
+    applyUI();
+  };
+
+  window.onresize = layout;
+  window.onorientationchange = function() {
+    setTimeout(layout, 180);
+  };
+
+  applyUI();
+  setInterval(tick, 1000);
+  setTimeout(function() {
+    hint.style.display = 'none';
+  }, 4000);
+})();
+</script>
+</body>
+</html>
