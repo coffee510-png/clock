@@ -321,20 +321,32 @@
     var availW = rotated ? sz.h : sz.w;
     var availH = rotated ? sz.w : sz.h;
 
-    var isFlip = (state.style === 'flip');
-    var chars = isFlip ? 3.20 : 2.75;
-    if (state.sec === '1') chars += 0.65;
-    if (state.h24 === '0') chars += 0.55;
-
     var padW = state.crack === '1' ? 0.82 : 0.90;
     var padH = state.date === '1' ? 0.56 : 0.68;
 
-    var byW = (availW * padW) / (chars * 0.72);
+    var maxW = availW * padW;
     var byH = availH * padH;
-    var fs = Math.floor(byW < byH ? byW : byH);
+    var fs = Math.floor(byH);
     if (fs < 44) fs = 44;
 
+    // Fit by the actual rendered width (flip tile padding and font metrics
+    // vary by style, content and device, so an em estimate clips).
     timeEl.style.fontSize = fs + 'px';
+    var w = timeEl.offsetWidth;
+    if (w > 0) {
+      var byW = Math.floor(fs * maxW / w);
+      if (byW < fs) fs = byW;
+    }
+    if (fs < 44) fs = 44;
+    timeEl.style.fontSize = fs + 'px';
+    // Second pass in case the first measurement rounded up.
+    w = timeEl.offsetWidth;
+    if (w > maxW && w > 0) {
+      fs = Math.floor(fs * maxW / w);
+      if (fs < 44) fs = 44;
+      timeEl.style.fontSize = fs + 'px';
+    }
+
     dateEl.style.fontSize = Math.max(18, Math.floor(fs * 0.14)) + 'px';
 
     var d = DRIFT[driftIdx];

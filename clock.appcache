@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# v5 - 2026-12-27 flip clock split-line style + small circular colon
+# v6 - 2026-12-27 flip clock fit-to-width layout (no edge clipping)
 
 CACHE:
 index.html
