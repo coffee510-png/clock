@@ -60,13 +60,13 @@
     position: relative;
     vertical-align: middle;
     text-align: center;
-    min-width: 1.42em;
+    min-width: 1.24em;
   }
   .style-flip .tile {
     background: #1d1d1d;
-    border-radius: 0.13em;
-    padding: 0.08em 0.12em;
-    margin: 0 0.03em;
+    border-radius: 0.12em;
+    padding: 0.08em 0.07em;
+    margin: 0 0.01em;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.09);
   }
   .style-flip .tile .split {
@@ -107,14 +107,14 @@
     display: none !important;
   }
 
-  /* Landscape single-row mode */
+  /* Landscape single-row mode (tight colon spacing) */
   .colon {
     display: inline-block;
     position: relative;
     vertical-align: middle;
-    width: 0.22em;
-    height: 0.62em;
-    margin: 0 0.02em;
+    width: 0.12em;
+    height: 0.58em;
+    margin: 0 0.01em;
     -webkit-transition: opacity 0.35s ease;
     transition: opacity 0.35s ease;
   }
@@ -122,9 +122,9 @@
     display: block;
     position: absolute;
     left: 50%;
-    width: 0.10em;
-    height: 0.10em;
-    margin-left: -0.05em;
+    width: 0.085em;
+    height: 0.085em;
+    margin-left: -0.0425em;
     border-radius: 50%;
     background: #e2e2e2;
   }
@@ -234,6 +234,7 @@
 
   <div id="hud">
     <button type="button" class="btn" id="btnStyle">스타일: 플립</button>
+    <button type="button" class="btn" id="btnLayout">배치: 한 줄</button>
     <button type="button" class="btn" id="btnRot">방향: 자동</button>
     <button type="button" class="btn" id="btnCrack">금 피하기: 끔</button>
     <button type="button" class="btn" id="btn24">24시간</button>
@@ -259,6 +260,7 @@
   var hint = document.getElementById('hint');
 
   var btnStyle = document.getElementById('btnStyle');
+  var btnLayout = document.getElementById('btnLayout');
   var btnRot = document.getElementById('btnRot');
   var btnCrack = document.getElementById('btnCrack');
   var btn24 = document.getElementById('btn24');
@@ -282,6 +284,7 @@
 
   var state = {
     style: read('c_style', 'flip'),   // 'flip' | 'simple'
+    layout: read('c_layout_v8', 'row'), // 'row' (default side-by-side) | 'stack' (2-row)
     rot: read('c_rot_v2', 'auto'),    // 'auto' | '90' | '180' | '270'
     crack: read('c_crack_v3', '0'),   // '0' (centered) | '1'
     h24: read('c_24h', '1'),          // '1' | '0'
@@ -334,7 +337,7 @@
     var rotated = (ang === 90 || ang === -90);
     var availW = rotated ? sz.h : sz.w;
     var availH = rotated ? sz.w : sz.h;
-    var portrait = (availH > availW * 1.05);
+    var stack = (state.layout === 'stack');
 
     var showSub = (state.sec === '1' || state.date === '1' || state.h24 === '0');
     subEl.style.display = showSub ? 'block' : 'none';
@@ -342,18 +345,18 @@
     ampmEl.style.display = state.h24 === '0' ? 'inline-block' : 'none';
     dateEl.style.display = state.date === '1' ? 'inline-block' : 'none';
 
-    var cls = 'style-' + state.style + ' dim-' + state.dim + (portrait ? ' is-portrait' : '');
+    var cls = 'style-' + state.style + ' dim-' + state.dim + (stack ? ' is-portrait' : '');
     stage.className = cls;
 
-    var maxW = Math.floor(availW * (state.crack === '1' ? 0.80 : 0.88));
-    var maxH = Math.floor(availH * (showSub ? 0.78 : 0.86));
+    var maxW = Math.floor(availW * (state.crack === '1' ? 0.84 : 0.94));
+    var maxH = Math.floor(availH * (showSub ? 0.78 : 0.88));
 
     // Start large and shrink accurately using actual rendered offsetWidth/offsetHeight
-    var fs = Math.floor(portrait ? maxH * 0.42 : maxH * 0.78);
+    var fs = Math.floor(stack ? maxH * 0.42 : maxW * 0.36);
     if (fs < 48) fs = 48;
 
     timeEl.style.fontSize = fs + 'px';
-    subEl.style.fontSize = Math.max(20, Math.floor(fs * (portrait ? 0.14 : 0.13))) + 'px';
+    subEl.style.fontSize = Math.max(20, Math.floor(fs * (stack ? 0.14 : 0.16))) + 'px';
 
     var rw = wrap.offsetWidth || 1;
     var rh = wrap.offsetHeight || 1;
@@ -361,9 +364,9 @@
     var scaleH = rh > maxH ? (maxH / rh) : 1;
     var scale = scaleW < scaleH ? scaleW : scaleH;
     if (scale < 1) {
-      fs = Math.max(44, Math.floor(fs * scale * 0.98));
+      fs = Math.max(44, Math.floor(fs * scale * 0.99));
       timeEl.style.fontSize = fs + 'px';
-      subEl.style.fontSize = Math.max(18, Math.floor(fs * (portrait ? 0.14 : 0.13))) + 'px';
+      subEl.style.fontSize = Math.max(18, Math.floor(fs * (stack ? 0.14 : 0.16))) + 'px';
     }
 
     var d = DRIFT[driftIdx];
@@ -377,6 +380,7 @@
 
   function applyUI() {
     setBtn(btnStyle, '스타일: ' + (state.style === 'flip' ? '플립' : '심플'), state.style === 'flip');
+    setBtn(btnLayout, '배치: ' + (state.layout === 'row' ? '한 줄' : '2단'), state.layout === 'stack');
     var rotTxt = state.rot === 'auto' ? '자동' : (state.rot === '90' ? '90°' : (state.rot === '180' ? '180°' : '270°'));
     setBtn(btnRot, '방향: ' + rotTxt, state.rot !== 'auto');
     setBtn(btnCrack, '금 피하기: ' + (state.crack === '1' ? '켬' : '끔'), state.crack === '1');
@@ -445,6 +449,11 @@
   btnStyle.onclick = function() {
     state.style = state.style === 'flip' ? 'simple' : 'flip';
     write('c_style', state.style);
+    applyUI();
+  };
+  btnLayout.onclick = function() {
+    state.layout = state.layout === 'row' ? 'stack' : 'row';
+    write('c_layout_v8', state.layout);
     applyUI();
   };
   btnRot.onclick = function() {
