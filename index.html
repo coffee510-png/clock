@@ -46,27 +46,28 @@
 
   #time {
     display: inline-block;
-    color: #ebebeb;
+    color: #f0f0f0;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-weight: 500;
-    line-height: 1;
+    line-height: 0.96;
     white-space: nowrap;
     vertical-align: middle;
   }
 
-  /* Flip card mode (default): Fliqlo-inspired dark tiles with thin center split */
+  /* Flip card mode (default): Fliqlo-inspired matte dark tiles with crisp center split */
   .tile {
     display: inline-block;
     position: relative;
     vertical-align: middle;
     text-align: center;
+    min-width: 1.42em;
   }
   .style-flip .tile {
-    background: #141414;
-    border-radius: 0.14em;
+    background: #1d1d1d;
+    border-radius: 0.13em;
     padding: 0.08em 0.12em;
-    margin: 0 0.04em;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    margin: 0 0.03em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.09);
   }
   .style-flip .tile .split {
     display: block;
@@ -74,8 +75,8 @@
     left: 0;
     right: 0;
     top: 50%;
-    height: 0.025em;
-    min-height: 2px;
+    height: 0.022em;
+    min-height: 3px;
     background: #000000;
     margin-top: -1px;
     pointer-events: none;
@@ -85,19 +86,35 @@
     background: transparent;
     padding: 0;
     margin: 0;
+    min-width: 1.15em;
   }
   .style-simple .tile .split {
     display: none;
   }
 
-  /* Refined small circular colon dots */
+  /* Portrait stacked 2-row mode: Fliqlo iPad classic! */
+  .is-portrait #time {
+    display: block;
+  }
+  .is-portrait .tile {
+    display: block;
+    margin: 0 auto;
+  }
+  .is-portrait.style-flip .tile-top {
+    margin-bottom: 0.08em;
+  }
+  .is-portrait .colon {
+    display: none !important;
+  }
+
+  /* Landscape single-row mode */
   .colon {
     display: inline-block;
     position: relative;
     vertical-align: middle;
-    width: 0.24em;
-    height: 0.65em;
-    margin: 0 0.03em;
+    width: 0.22em;
+    height: 0.62em;
+    margin: 0 0.02em;
     -webkit-transition: opacity 0.35s ease;
     transition: opacity 0.35s ease;
   }
@@ -105,60 +122,54 @@
     display: block;
     position: absolute;
     left: 50%;
-    width: 0.11em;
-    height: 0.11em;
-    margin-left: -0.055em;
+    width: 0.10em;
+    height: 0.10em;
+    margin-left: -0.05em;
     border-radius: 50%;
-    background: #e0e0e0;
+    background: #e2e2e2;
   }
   .colon .dot-top {
-    top: 26%;
+    top: 25%;
   }
   .colon .dot-bot {
-    bottom: 26%;
+    bottom: 25%;
   }
   .colon.dim {
     opacity: 0.18;
   }
 
-  #sec {
-    display: inline-block;
-    font-size: 0.28em;
-    font-weight: 500;
+  /* Sub-line below time (ampm, seconds, date never steal width from main digits) */
+  #sub {
+    margin-top: 14px;
     color: #9e9e9e;
-    margin-left: 0.22em;
-    vertical-align: bottom;
-    padding-bottom: 0.18em;
-    letter-spacing: 0.02em;
-  }
-  #ampm {
-    display: inline-block;
-    font-size: 0.17em;
-    font-weight: 500;
-    color: #a8a8a8;
-    margin-right: 0.28em;
-    vertical-align: middle;
-    letter-spacing: 0.04em;
-  }
-  #date {
-    margin-top: 0.36em;
-    color: #8f8f8f;
     font-weight: 400;
     letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  #ampm, #sec, #date {
+    display: inline-block;
+    vertical-align: middle;
+  }
+  #ampm {
+    margin-right: 12px;
+    color: #b0b0b0;
+  }
+  #sec {
+    color: #bdbdbd;
+    font-weight: 500;
+    margin-left: 12px;
   }
 
   /* Brightness dim levels */
-  .dim-night #time { color: #bdbdbd; }
-  .dim-night .style-flip .tile { background: #0f0f0f; }
-  .dim-night .colon .dot { background: #9c9c9c; }
-  .dim-night #date { color: #686868; }
+  .dim-night #time { color: #c0c0c0; }
+  .dim-night.style-flip .tile { background: #141414; }
+  .dim-night .colon .dot { background: #a0a0a0; }
+  .dim-night #sub { color: #6e6e6e; }
 
   .dim-sleep #time { color: #8c684a; }
-  .dim-sleep .style-flip .tile { background: #0a0806; }
+  .dim-sleep.style-flip .tile { background: #0e0b08; }
   .dim-sleep .colon .dot { background: #6b503a; }
-  .dim-sleep #sec { color: #6b503a; }
-  .dim-sleep #ampm { color: #6b503a; }
-  .dim-sleep #date { color: #543e2d; }
+  .dim-sleep #sub, .dim-sleep #ampm, .dim-sleep #sec { color: #634a35; }
 
   #hud {
     position: fixed;
@@ -213,9 +224,11 @@
     <div id="hint">화면을 터치하면 스타일·방향·밝기 설정이 떠요</div>
     <div id="wrap">
       <div id="time">
-        <span id="ampm" style="display:none"></span><span class="tile"><span id="hh">00</span><span class="split"></span></span><span class="colon" id="colon"><span class="dot dot-top"></span><span class="dot dot-bot"></span></span><span class="tile"><span id="mm">00</span><span class="split"></span></span><span id="sec" style="display:none">00</span>
+        <span class="tile tile-top"><span id="hh">00</span><span class="split"></span></span><span class="colon" id="colon"><span class="dot dot-top"></span><span class="dot dot-bot"></span></span><span class="tile"><span id="mm">00</span><span class="split"></span></span>
       </div>
-      <div id="date" style="display:none"></div>
+      <div id="sub" style="display:none">
+        <span id="ampm" style="display:none"></span><span id="date" style="display:none"></span><span id="sec" style="display:none">00</span>
+      </div>
     </div>
   </div>
 
@@ -235,6 +248,7 @@
   var stage = document.getElementById('stage');
   var wrap = document.getElementById('wrap');
   var timeEl = document.getElementById('time');
+  var subEl = document.getElementById('sub');
   var dateEl = document.getElementById('date');
   var hhEl = document.getElementById('hh');
   var mmEl = document.getElementById('mm');
@@ -320,34 +334,37 @@
     var rotated = (ang === 90 || ang === -90);
     var availW = rotated ? sz.h : sz.w;
     var availH = rotated ? sz.w : sz.h;
+    var portrait = (availH > availW * 1.05);
 
-    var padW = state.crack === '1' ? 0.82 : 0.90;
-    var padH = state.date === '1' ? 0.56 : 0.68;
+    var showSub = (state.sec === '1' || state.date === '1' || state.h24 === '0');
+    subEl.style.display = showSub ? 'block' : 'none';
+    ssEl.style.display = state.sec === '1' ? 'inline-block' : 'none';
+    ampmEl.style.display = state.h24 === '0' ? 'inline-block' : 'none';
+    dateEl.style.display = state.date === '1' ? 'inline-block' : 'none';
 
-    var maxW = availW * padW;
-    var byH = availH * padH;
-    var fs = Math.floor(byH);
-    if (fs < 44) fs = 44;
+    var cls = 'style-' + state.style + ' dim-' + state.dim + (portrait ? ' is-portrait' : '');
+    stage.className = cls;
 
-    // Fit by the actual rendered width (flip tile padding and font metrics
-    // vary by style, content and device, so an em estimate clips).
+    var maxW = Math.floor(availW * (state.crack === '1' ? 0.80 : 0.88));
+    var maxH = Math.floor(availH * (showSub ? 0.78 : 0.86));
+
+    // Start large and shrink accurately using actual rendered offsetWidth/offsetHeight
+    var fs = Math.floor(portrait ? maxH * 0.42 : maxH * 0.78);
+    if (fs < 48) fs = 48;
+
     timeEl.style.fontSize = fs + 'px';
-    var w = timeEl.offsetWidth;
-    if (w > 0) {
-      var byW = Math.floor(fs * maxW / w);
-      if (byW < fs) fs = byW;
-    }
-    if (fs < 44) fs = 44;
-    timeEl.style.fontSize = fs + 'px';
-    // Second pass in case the first measurement rounded up.
-    w = timeEl.offsetWidth;
-    if (w > maxW && w > 0) {
-      fs = Math.floor(fs * maxW / w);
-      if (fs < 44) fs = 44;
+    subEl.style.fontSize = Math.max(20, Math.floor(fs * (portrait ? 0.14 : 0.13))) + 'px';
+
+    var rw = wrap.offsetWidth || 1;
+    var rh = wrap.offsetHeight || 1;
+    var scaleW = rw > maxW ? (maxW / rw) : 1;
+    var scaleH = rh > maxH ? (maxH / rh) : 1;
+    var scale = scaleW < scaleH ? scaleW : scaleH;
+    if (scale < 1) {
+      fs = Math.max(44, Math.floor(fs * scale * 0.98));
       timeEl.style.fontSize = fs + 'px';
+      subEl.style.fontSize = Math.max(18, Math.floor(fs * (portrait ? 0.14 : 0.13))) + 'px';
     }
-
-    dateEl.style.fontSize = Math.max(18, Math.floor(fs * 0.14)) + 'px';
 
     var d = DRIFT[driftIdx];
     applyTransform(d[0], d[1]);
@@ -359,11 +376,6 @@
   }
 
   function applyUI() {
-    stage.className = 'style-' + state.style + ' dim-' + state.dim;
-    ssEl.style.display = state.sec === '1' ? 'inline-block' : 'none';
-    ampmEl.style.display = state.h24 === '0' ? 'inline-block' : 'none';
-    dateEl.style.display = state.date === '1' ? 'block' : 'none';
-
     setBtn(btnStyle, '스타일: ' + (state.style === 'flip' ? '플립' : '심플'), state.style === 'flip');
     var rotTxt = state.rot === 'auto' ? '자동' : (state.rot === '90' ? '90°' : (state.rot === '180' ? '180°' : '270°'));
     setBtn(btnRot, '방향: ' + rotTxt, state.rot !== 'auto');
@@ -373,8 +385,8 @@
     setBtn(btnDate, '날짜: ' + (state.date === '1' ? '켬' : '끔'), state.date === '1');
     setBtn(btnDim, '밝기: ' + (state.dim === 'normal' ? '보통' : (state.dim === 'night' ? '야간' : '취침')), state.dim !== 'normal');
 
-    layout();
     tick();
+    layout();
   }
 
   function tick() {
@@ -392,7 +404,7 @@
       hhEl.innerHTML = pad2(h);
     }
     mmEl.innerHTML = pad2(m);
-    ssEl.innerHTML = pad2(s);
+    ssEl.innerHTML = pad2(s) + '초';
 
     colonEl.className = (s % 2 === 1) ? 'colon dim' : 'colon';
 
