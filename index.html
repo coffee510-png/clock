@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="no">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="시계">
 <title>탁상시계</title>
@@ -191,10 +191,10 @@
     } catch (e) {}
   }
 
-  // v2 key resets old forced-90 default to true auto-rotation matching the iPad
+  // v3: centered by default so wide 24h digits (e.g. 20:54) never clip on left edge
   var state = {
     rot: read('c_rot_v2', 'auto'), // 'auto' | '90' | '180' | '270'
-    crack: read('c_crack', '1'),   // '1' (shift away from bottom-right) | '0'
+    crack: read('c_crack_v3', '0'), // '0' (centered) | '1' (slight shift up-left)
     h24: read('c_24h', '1'),       // '1' | '0'
     sec: read('c_sec', '0'),       // '0' | '1'
     date: read('c_date', '0'),     // '0' | '1'
@@ -229,8 +229,8 @@
     var ox = 0;
     var oy = 0;
     if (state.crack === '1') {
-      ox = -Math.round(sz.w * 0.055);
-      oy = -Math.round(sz.h * 0.055);
+      ox = -Math.round(sz.w * 0.035);
+      oy = -Math.round(sz.h * 0.045);
     }
     var tx = ox + (dx || 0);
     var ty = oy + (dy || 0);
@@ -246,14 +246,15 @@
     var availW = rotated ? sz.h : sz.w;
     var availH = rotated ? sz.w : sz.h;
 
-    var chars = 2.65;
-    if (state.sec === '1') chars += 0.85;
-    if (state.h24 === '0') chars += 0.55;
+    // Conservative width factors so bold HelveticaNeue-CondensedBold never clips on 20:54 / 23:59
+    var chars = 2.95;
+    if (state.sec === '1') chars += 0.90;
+    if (state.h24 === '0') chars += 0.65;
 
-    var padW = state.crack === '1' ? 0.84 : 0.92;
-    var padH = state.date === '1' ? 0.60 : 0.74;
+    var padW = state.crack === '1' ? 0.82 : 0.88;
+    var padH = state.date === '1' ? 0.58 : 0.72;
 
-    var byW = (availW * padW) / (chars * 0.62);
+    var byW = (availW * padW) / (chars * 0.66);
     var byH = availH * padH;
     var fs = Math.floor(byW < byH ? byW : byH);
     if (fs < 48) fs = 48;
@@ -351,7 +352,7 @@
   };
   btnCrack.onclick = function() {
     state.crack = state.crack === '1' ? '0' : '1';
-    write('c_crack', state.crack);
+    write('c_crack_v3', state.crack);
     applyUI();
   };
   btn24.onclick = function() {
