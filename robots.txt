@@ -1,2 +1,3 @@
 User-agent: *
 Disallow: /g-8k4m/
+Disallow: /c-9p3w/
