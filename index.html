@@ -25,7 +25,7 @@
     overflow: hidden;
     -webkit-user-select: none;
     user-select: none;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif;
   }
   #stage {
     position: fixed;
@@ -49,14 +49,22 @@
   #time {
     display: inline-block;
     color: #ffffff;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
     font-weight: 700;
     line-height: 0.96;
     white-space: nowrap;
     vertical-align: middle;
   }
+  .style-flip #time {
+    line-height: 0.90;
+  }
+  .style-flip #hh, .style-flip #mm {
+    display: block;
+    line-height: 0.90;
+    letter-spacing: -0.01em;
+  }
 
-  /* Flip card mode (default): ultra-dark matte tiles with crisp center split */
+  /* Flip card mode (default): matte tiles with subtle top highlight and crisp center split */
   .tile {
     display: inline-block;
     position: relative;
@@ -66,11 +74,12 @@
   }
   .style-flip .tile {
     background: #0a0a0a;
-    border: 1px solid rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.07);
     border-radius: 0.12em;
-    padding: 0.14em 0.07em;
+    padding: 0.05em 0.07em;
     margin: 0 0.01em;
-    box-shadow: none;
+    -webkit-box-shadow: inset 0 1px 0 rgba(255,255,255,0.045);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.045);
   }
   .style-flip .tile .split {
     display: block;
@@ -79,7 +88,7 @@
     right: 0;
     top: 50%;
     height: 2px;
-    background: rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.88);
     margin-top: -1px;
     pointer-events: none;
     z-index: 5;
@@ -103,7 +112,7 @@
     margin: 0 auto;
   }
   .is-portrait.style-flip .tile-top {
-    margin-bottom: 0.08em;
+    margin-bottom: 0.045em;
   }
   .is-portrait .colon {
     display: none !important;
@@ -140,56 +149,62 @@
     opacity: 0.18;
   }
 
-  /* Sub-line below time (ampm and date only; seconds sit in the minute tile) */
+  /* Braun-style baseline bar below the time: date left, amber seconds right,
+     exactly as wide as the clock tiles. Uses CSS table only (iOS 8 safe). */
   #sub {
-    margin-top: 14px;
-    color: #9e9e9e;
+    display: none;
+    width: 100%;
+    margin-top: 0.85em;
+    border-collapse: collapse;
+    white-space: nowrap;
+  }
+  #sub .cell-l, #sub .cell-r {
+    display: table-cell;
+    vertical-align: baseline;
+    white-space: nowrap;
+  }
+  #sub .cell-l { text-align: left; }
+  #sub .cell-r { text-align: right; padding-left: 0.35em; }
+  #sub.solo-left .cell-l { text-align: center; }
+  #ampm, #date {
+    display: inline;
+    vertical-align: baseline;
+  }
+  #ampm {
+    margin-right: 0.32em;
+    color: #9a9a9a;
+  }
+  #date {
+    color: #9a9a9a;
     font-weight: 400;
+    line-height: 1.15;
     letter-spacing: 0.08em;
     white-space: nowrap;
   }
-  #ampm, #date {
-    display: inline-block;
-    vertical-align: middle;
-  }
-  #ampm {
-    margin-right: 12px;
-    color: #b0b0b0;
-  }
-
-  /* Small seconds badge in the bottom-right corner of the minutes tile.
-     Sits on the tile's lower ledge, below the big minute digits. */
+  /* Seconds: pure two digits, Braun soft amber accent */
   #sec {
-    position: absolute;
-    right: 0.35em;
-    bottom: 0.3em;
-    z-index: 6;
-    display: none;
-    padding: 0.04em 0.15em;
-    color: #c8c8c8;
-    background: rgba(10, 10, 10, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 0.16em;
-    font-size: 0.15em;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0;
+    display: inline;
+    color: #e0a44a;
+    font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+    font-weight: 700;
+    line-height: 1.0;
+    letter-spacing: -0.01em;
     white-space: nowrap;
-    pointer-events: none;
+    vertical-align: baseline;
   }
 
   /* Brightness dim levels: pure pitch-black background, crisp non-hazy digits */
   .dim-night #time { color: #d0d0d0; }
   .dim-night.style-flip .tile { background: #050505; border-color: rgba(255,255,255,0.05); }
   .dim-night .colon .dot { background: #b8b8b8; }
-  .dim-night #sub { color: #7e7e7e; }
-  .dim-night #sec { color: #9e9e9e; background: rgba(5, 5, 5, 0.96); border-color: rgba(255,255,255,0.06); }
+  .dim-night #date, .dim-night #ampm { color: #7e7e7e; }
+  .dim-night #sec { color: #b88435; }
 
   .dim-sleep #time { color: #a8a8a8; }
   .dim-sleep.style-flip .tile { background: #000000; border-color: rgba(255,255,255,0.04); }
   .dim-sleep .colon .dot { background: #888888; }
-  .dim-sleep #sub, .dim-sleep #ampm { color: #666666; }
-  .dim-sleep #sec { color: #707070; background: #000000; border-color: rgba(255,255,255,0.04); }
+  .dim-sleep #date, .dim-sleep #ampm { color: #666666; }
+  .dim-sleep #sec { color: #8a6226; }
 
   #hud {
     position: fixed;
@@ -213,7 +228,7 @@
     padding: 10px 13px;
     font-size: 13px;
     font-weight: 500;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
     color: #ececec;
     background: rgba(255,255,255,0.10);
     border: 1px solid rgba(255,255,255,0.22);
@@ -244,10 +259,11 @@
     <div id="hint">화면을 터치하면 스타일·방향·밝기 설정이 떠요</div>
     <div id="wrap">
       <div id="time">
-        <span class="tile tile-top"><span id="hh">00</span><span class="split"></span></span><span class="colon" id="colon"><span class="dot dot-top"></span><span class="dot dot-bot"></span></span><span class="tile tile-min"><span id="mm">00</span><span class="split"></span><span id="sec" style="display:none">00</span></span>
+        <span class="tile tile-top"><span id="hh">00</span><span class="split"></span></span><span class="colon" id="colon"><span class="dot dot-top"></span><span class="dot dot-bot"></span></span><span class="tile tile-min"><span id="mm">00</span><span class="split"></span></span>
       </div>
       <div id="sub" style="display:none">
-        <span id="ampm" style="display:none"></span><span id="date" style="display:none"></span>
+        <div class="cell-l" id="cellL"><span id="ampm" style="display:none"></span><span id="date" style="display:none"></span></div>
+        <div class="cell-r" id="cellR"><span id="sec" style="display:none">00</span></div>
       </div>
     </div>
   </div>
@@ -270,6 +286,8 @@
   var wrap = document.getElementById('wrap');
   var timeEl = document.getElementById('time');
   var subEl = document.getElementById('sub');
+  var cellL = document.getElementById('cellL');
+  var cellR = document.getElementById('cellR');
   var dateEl = document.getElementById('date');
   var hhEl = document.getElementById('hh');
   var mmEl = document.getElementById('mm');
@@ -359,11 +377,16 @@
     var availH = rotated ? sz.w : sz.h;
     var stack = (state.layout === 'stack');
 
-    var showSub = (state.date === '1' || state.h24 === '0');
-    subEl.style.display = showSub ? 'block' : 'none';
-    ssEl.style.display = state.sec === '1' ? 'inline-block' : 'none';
-    ampmEl.style.display = state.h24 === '0' ? 'inline-block' : 'none';
-    dateEl.style.display = state.date === '1' ? 'inline-block' : 'none';
+    var leftOn = (state.date === '1' || state.h24 === '0');
+    var rightOn = (state.sec === '1');
+    var showSub = (leftOn || rightOn);
+    subEl.style.display = showSub ? 'table' : 'none';
+    ssEl.style.display = rightOn ? 'inline' : 'none';
+    ampmEl.style.display = state.h24 === '0' ? 'inline' : 'none';
+    dateEl.style.display = state.date === '1' ? 'inline' : 'none';
+    cellL.style.display = leftOn ? 'table-cell' : 'none';
+    cellR.style.display = rightOn ? 'table-cell' : 'none';
+    subEl.className = (leftOn && !rightOn) ? 'solo-left' : '';
 
     var cls = 'style-' + state.style + ' dim-' + state.dim + (stack ? ' is-portrait' : '');
     stage.className = cls;
@@ -376,7 +399,9 @@
     if (fs < 48) fs = 48;
 
     timeEl.style.fontSize = fs + 'px';
-    subEl.style.fontSize = Math.max(20, Math.floor(fs * (stack ? 0.14 : 0.16))) + 'px';
+    subEl.style.fontSize = Math.max(18, Math.round(fs * 0.123)) + 'px';
+    ssEl.style.fontSize = Math.max(20, Math.round(fs * 0.239)) + 'px';
+    subEl.style.marginTop = Math.round(fs * 0.105) + 'px';
 
     var rw = wrap.offsetWidth || 1;
     var rh = wrap.offsetHeight || 1;
@@ -386,7 +411,9 @@
     if (scale < 1) {
       fs = Math.max(44, Math.floor(fs * scale * 0.99));
       timeEl.style.fontSize = fs + 'px';
-      subEl.style.fontSize = Math.max(18, Math.floor(fs * (stack ? 0.14 : 0.16))) + 'px';
+      subEl.style.fontSize = Math.max(18, Math.round(fs * 0.123)) + 'px';
+      ssEl.style.fontSize = Math.max(20, Math.round(fs * 0.239)) + 'px';
+      subEl.style.marginTop = Math.round(fs * 0.105) + 'px';
     }
 
     var d = DRIFT[driftIdx];
@@ -428,7 +455,7 @@
       hhEl.innerHTML = pad2(h);
     }
     mmEl.innerHTML = pad2(m);
-    ssEl.innerHTML = pad2(s) + '초';
+    ssEl.innerHTML = pad2(s);
 
     colonEl.className = (s % 2 === 1) ? 'colon dim' : 'colon';
 
