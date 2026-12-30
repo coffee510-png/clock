@@ -2,4 +2,3 @@ User-agent: *
 Disallow: /g-8k4m/
 Disallow: /c-9p3w/
 Disallow: /s-4m7q/
-Disallow: /clock/m-7k2p/
