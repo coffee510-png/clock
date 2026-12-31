@@ -170,6 +170,14 @@
     display: inline;
     vertical-align: baseline;
   }
+  /* v20: slant the date line too when 기울임 is ON (JS switches #date to
+     inline-block in italic mode, since transforms skip non-replaced inlines). */
+  .is-italic #date {
+    -webkit-transform: skewX(-9deg);
+    transform: skewX(-9deg);
+    -webkit-transform-origin: center center;
+    transform-origin: center center;
+  }
   #ampm {
     margin-right: 0.32em;
     color: #9a9a9a;
@@ -193,37 +201,32 @@
     vertical-align: baseline;
   }
 
-  /* Seconds v19: horizontal progress bar (가로막대), slim amber fill on faint track */
+  /* Seconds v20: sliding amber pill on a subtle gray track (막대).
+     The pill is 9% of the track and slides from 0s (left edge) to 60s
+     (right edge) via translateX, never overflowing the track. */
   #bar {
     display: none;
     position: relative;
     width: 100%;
     height: 5px;
-    background: rgba(224,164,74,0.18);
+    background: rgba(255,255,255,0.18);
     border-radius: 99px;
     overflow: hidden;
   }
-  #barFill {
+  #barPill {
     display: block;
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 0%;
-    background: #e0a44a;
+    width: 9%;
+    background: #e0a44b;
     border-radius: 99px;
-    -webkit-transition: width 0.25s linear;
-    transition: width 0.25s linear;
+    -webkit-transform: translateX(0%);
+    transform: translateX(0%);
+    -webkit-transition: -webkit-transform 0.25s linear;
+    transition: transform 0.25s linear;
   }
-  /* Seconds v19: circular progress ring (원형), crisp amber arc on faint track */
-  #ring {
-    display: none;
-    vertical-align: middle;
-    position: relative;
-    top: -0.1em;
-  }
-  .ring-track { stroke: #e0a44a; stroke-opacity: 0.18; }
-  .ring-arc { stroke: #e0a44a; }
 
   /* Brightness dim levels: pure pitch-black background, crisp non-hazy digits */
   .dim-night #time { color: #d0d0d0; }
@@ -231,18 +234,16 @@
   .dim-night .colon .dot { background: #b8b8b8; }
   .dim-night #date, .dim-night #ampm { color: #7e7e7e; }
   .dim-night #sec { color: #b88435; }
-  .dim-night #bar { background: rgba(184,132,53,0.20); }
-  .dim-night #barFill { background: #b88435; }
-  .dim-night .ring-track, .dim-night .ring-arc { stroke: #b88435; }
+  .dim-night #bar { background: rgba(255,255,255,0.13); }
+  .dim-night #barPill { background: #b88435; }
 
   .dim-sleep #time { color: #a8a8a8; }
   .dim-sleep.style-flip .tile { background: #000000; border-color: rgba(255,255,255,0.04); }
   .dim-sleep .colon .dot { background: #888888; }
   .dim-sleep #date, .dim-sleep #ampm { color: #666666; }
   .dim-sleep #sec { color: #8a6226; }
-  .dim-sleep #bar { background: rgba(138,98,38,0.20); }
-  .dim-sleep #barFill { background: #8a6226; }
-  .dim-sleep .ring-track, .dim-sleep .ring-arc { stroke: #8a6226; }
+  .dim-sleep #bar { background: rgba(255,255,255,0.09); }
+  .dim-sleep #barPill { background: #8a6226; }
 
   /* Italic / slanted digits option (v17, optical nudge + slanted colon v18).
      skewX(-9deg) swings the top-right corner outward, so a tiny negative
@@ -329,9 +330,9 @@
       </div>
       <div id="sub" style="display:none">
         <div class="cell-l" id="cellL"><span id="ampm" style="display:none"></span><span id="date" style="display:none"></span></div>
-        <div class="cell-r" id="cellR"><span id="sec" style="display:none">00</span><svg id="ring" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="60" height="60"><circle class="ring-track" cx="50" cy="50" r="42" fill="none" stroke="#e0a44a" stroke-opacity="0.18" stroke-width="8"></circle><circle class="ring-arc" id="ringArc" cx="50" cy="50" r="42" fill="none" stroke="#e0a44a" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.89 263.89" stroke-dashoffset="263.89" transform="rotate(-90 50 50)"></circle></svg></div>
+        <div class="cell-r" id="cellR"><span id="sec" style="display:none">00</span></div>
       </div>
-      <div id="bar"><span id="barFill"></span></div>
+      <div id="bar"><span id="barPill"></span></div>
     </div>
   </div>
 
@@ -360,10 +361,8 @@
   var hhEl = document.getElementById('hh');
   var mmEl = document.getElementById('mm');
   var ssEl = document.getElementById('sec');
-  var ringEl = document.getElementById('ring');
-  var ringArc = document.getElementById('ringArc');
   var barEl = document.getElementById('bar');
-  var barFill = document.getElementById('barFill');
+  var barPill = document.getElementById('barPill');
   var colonEl = document.getElementById('colon');
   var ampmEl = document.getElementById('ampm');
   var hud = document.getElementById('hud');
@@ -401,7 +400,7 @@
     rot: read('c_rot_v2', 'auto'),    // 'auto' | '90' | '180' | '270'
     crack: read('c_crack_v3', '0'),   // '0' (centered) | '1'
     h24: read('c_24h', '1'),          // '1' | '0'
-    sec: (secRaw === '1' || secRaw === 'bar' || secRaw === 'ring') ? secRaw : '0', // '0' off | '1' digits | 'bar' | 'ring'
+    sec: (secRaw === '1') ? '1' : ((secRaw === 'bar' || secRaw === 'ring') ? 'bar' : '0'), // '0' off | '1' digits | 'bar' (legacy 'ring' falls back to 'bar')
     date: read('c_date', '0'),        // '0' | '1'
     dim: read('c_dim', 'normal')      // 'normal' | 'night' | 'sleep'
   };
@@ -410,7 +409,7 @@
   var subTimer = null;
   var lastFrac = -1;
   var lastSecMode = '';
-  var RING_C = 2 * Math.PI * 42;
+  var BAR_PILL_PCT = 9;
   var lastMin = -1;
   var driftIdx = 0;
   var DRIFT = [[0,0],[3,2],[2,-3],[-3,-2],[-2,3]];
@@ -458,17 +457,16 @@
 
     var leftOn = (state.date === '1' || state.h24 === '0');
     var showNum = (state.sec === '1');
-    var showRing = (state.sec === 'ring');
     var showBar = (state.sec === 'bar');
-    var rightOn = (showNum || showRing);
+    var rightOn = showNum;
     var showSub = (leftOn || rightOn);
     var showAny = (showSub || showBar);
     subEl.style.display = showSub ? 'table' : 'none';
     ssEl.style.display = showNum ? (state.italic === '1' ? 'inline-block' : 'inline') : 'none';
-    ringEl.style.display = showRing ? 'inline-block' : 'none';
     barEl.style.display = showBar ? 'block' : 'none';
     ampmEl.style.display = state.h24 === '0' ? 'inline' : 'none';
-    dateEl.style.display = state.date === '1' ? 'inline' : 'none';
+    // inline-block only when slanted: CSS transforms do not apply to inline boxes
+    dateEl.style.display = state.date === '1' ? (state.italic === '1' ? 'inline-block' : 'inline') : 'none';
     cellL.style.display = leftOn ? 'table-cell' : 'none';
     cellR.style.display = rightOn ? 'table-cell' : 'none';
     subEl.className = (leftOn && !rightOn && !showBar) ? 'solo-left' : '';
@@ -483,9 +481,6 @@
       timeEl.style.fontSize = sz + 'px';
       subEl.style.fontSize = Math.max(18, Math.round(sz * 0.123)) + 'px';
       ssEl.style.fontSize = Math.max(20, Math.round(sz * 0.239)) + 'px';
-      var ringPx = Math.max(26, Math.round(sz * 0.205));
-      ringEl.style.width = ringPx + 'px';
-      ringEl.style.height = ringPx + 'px';
       barEl.style.height = Math.max(4, Math.round(sz * 0.018)) + 'px';
       barEl.style.marginTop = (showBar ? (showSub ? Math.round(sz * 0.05) : Math.round(sz * 0.085)) : 0) + 'px';
       subEl.style.marginTop = Math.round(sz * 0.105) + 'px';
@@ -518,8 +513,7 @@
 
   function secName(v) {
     if (v === '1') return '숫자';
-    if (v === 'bar') return '가로막대';
-    if (v === 'ring') return '원형';
+    if (v === 'bar') return '막대';
     return '끔';
   }
 
@@ -542,34 +536,33 @@
 
   function updateProgress() {
     var now = new Date();
-    var frac = (now.getSeconds() + now.getMilliseconds() / 1000) / 60;
+    var sec = now.getSeconds();
+    var frac = (sec + now.getMilliseconds() / 1000) / 60;
     var mode = state.sec;
     if (mode === 'bar') {
-      var pct = frac * 100;
-      var snap = (lastSecMode !== 'bar') || (lastFrac >= 0 && frac < lastFrac - 0.02);
+      // translateX is a share of the pill's own width; full travel is
+      // (100 - pillWidth) of the track, so the pill stays inside the track.
+      var xPct = (frac * (100 - BAR_PILL_PCT) / BAR_PILL_PCT) * 100;
+      var snap = (lastSecMode !== 'bar') || (sec === 0) || (lastFrac >= 0 && frac < lastFrac - 0.02);
       if (snap) {
-        barFill.style.webkitTransition = 'none';
-        barFill.style.transition = 'none';
-        barFill.style.width = pct.toFixed(2) + '%';
-        var reflow = barFill.offsetWidth;
-        barFill.style.webkitTransition = 'width 0.25s linear';
-        barFill.style.transition = 'width 0.25s linear';
+        barPill.style.webkitTransition = 'none';
+        barPill.style.transition = 'none';
+        barPill.style.webkitTransform = 'translateX(' + xPct.toFixed(2) + '%)';
+        barPill.style.transform = 'translateX(' + xPct.toFixed(2) + '%)';
+        var reflow = barPill.offsetWidth;
+        barPill.style.webkitTransition = '-webkit-transform 0.25s linear';
+        barPill.style.transition = 'transform 0.25s linear';
       } else {
-        barFill.style.width = pct.toFixed(2) + '%';
+        barPill.style.webkitTransform = 'translateX(' + xPct.toFixed(2) + '%)';
+        barPill.style.transform = 'translateX(' + xPct.toFixed(2) + '%)';
       }
-    } else if (mode === 'ring') {
-      var cs = RING_C.toFixed(2);
-      var off = RING_C * (1 - frac);
-      ringArc.setAttribute('stroke-dasharray', cs + ' ' + cs);
-      ringArc.setAttribute('stroke-dashoffset', off.toFixed(2));
-      ringArc.setAttribute('opacity', frac < 0.004 ? '0' : '1');
     }
     lastFrac = frac;
     lastSecMode = mode;
   }
 
   function syncSubTimer() {
-    var need = (state.sec === 'bar' || state.sec === 'ring');
+    var need = (state.sec === 'bar');
     if (need && !subTimer) subTimer = setInterval(updateProgress, 250);
     if (!need && subTimer) {
       clearInterval(subTimer);
@@ -596,7 +589,7 @@
 
     colonEl.className = (s % 2 === 1) ? 'colon dim' : 'colon';
 
-    if (state.sec === 'bar' || state.sec === 'ring') updateProgress();
+    if (state.sec === 'bar') updateProgress();
 
     if (m !== lastMin) {
       lastMin = m;
@@ -668,7 +661,6 @@
   btnSec.onclick = function() {
     if (state.sec === '0') state.sec = '1';
     else if (state.sec === '1') state.sec = 'bar';
-    else if (state.sec === 'bar') state.sec = 'ring';
     else state.sec = '0';
     write('c_sec', state.sec);
     applyUI();
