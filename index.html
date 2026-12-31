@@ -206,13 +206,28 @@
   .dim-sleep #date, .dim-sleep #ampm { color: #666666; }
   .dim-sleep #sec { color: #8a6226; }
 
-  /* Italic / slanted digits option (v17): crisp skewX(-9deg).
-     Flip mode: slant only the digits inside each tile so the tiles stay crisp rectangles.
+  /* Italic / slanted digits option (v17, optical nudge + slanted colon v18).
+     skewX(-9deg) swings the top-right corner outward, so a tiny negative
+     translateX pulls the glyphs back left to keep left/right gaps optically
+     balanced inside each flip tile and against the screen edges.
+     Flip mode: slant only the digits inside each tile (tiles stay crisp
+     rectangles) and slant the colon dots by the same angle.
      Simple mode: slant the whole time block (digits + colon). */
   .is-italic #sec,
   .is-italic.style-flip #hh,
-  .is-italic.style-flip #mm,
+  .is-italic.style-flip #mm {
+    -webkit-transform: translateX(-0.03em) skewX(-9deg);
+    transform: translateX(-0.03em) skewX(-9deg);
+    -webkit-transform-origin: center center;
+    transform-origin: center center;
+  }
   .is-italic.style-simple #time {
+    -webkit-transform: translateX(-0.015em) skewX(-9deg);
+    transform: translateX(-0.015em) skewX(-9deg);
+    -webkit-transform-origin: center center;
+    transform-origin: center center;
+  }
+  .is-italic.style-flip .colon {
     -webkit-transform: skewX(-9deg);
     transform: skewX(-9deg);
     -webkit-transform-origin: center center;
