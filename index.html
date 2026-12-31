@@ -137,7 +137,8 @@
     height: 0.085em;
     margin-left: -0.0425em;
     border-radius: 50%;
-    background: #e2e2e2;
+    /* v21: colon much dimmer than the digits so it only separates HH and MM */
+    background: rgba(255,255,255,0.26);
   }
   .colon .dot-top {
     top: 25%;
@@ -146,7 +147,7 @@
     bottom: 25%;
   }
   .colon.dim {
-    opacity: 0.18;
+    opacity: 0.30;
   }
 
   /* Braun-style baseline bar below the time: date left, amber seconds right,
@@ -201,7 +202,9 @@
     vertical-align: baseline;
   }
 
-  /* Seconds v20: sliding amber pill on a subtle gray track (막대).
+  /* Seconds v20/v21: sliding pill on a track (막대).
+     v21: both track and pill are the same monochrome white family as the
+     digits, differing only in brightness (track faint, pill clearly brighter).
      The pill is 9% of the track and slides from 0s (left edge) to 60s
      (right edge) via translateX, never overflowing the track. */
   #bar {
@@ -209,7 +212,7 @@
     position: relative;
     width: 100%;
     height: 5px;
-    background: rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.14);
     border-radius: 99px;
     overflow: hidden;
   }
@@ -220,7 +223,7 @@
     top: 0;
     bottom: 0;
     width: 9%;
-    background: #e0a44b;
+    background: rgba(255,255,255,0.52);
     border-radius: 99px;
     -webkit-transform: translateX(0%);
     transform: translateX(0%);
@@ -231,19 +234,19 @@
   /* Brightness dim levels: pure pitch-black background, crisp non-hazy digits */
   .dim-night #time { color: #d0d0d0; }
   .dim-night.style-flip .tile { background: #050505; border-color: rgba(255,255,255,0.05); }
-  .dim-night .colon .dot { background: #b8b8b8; }
+  .dim-night .colon .dot { background: rgba(255,255,255,0.21); }
   .dim-night #date, .dim-night #ampm { color: #7e7e7e; }
   .dim-night #sec { color: #b88435; }
-  .dim-night #bar { background: rgba(255,255,255,0.13); }
-  .dim-night #barPill { background: #b88435; }
+  .dim-night #bar { background: rgba(255,255,255,0.10); }
+  .dim-night #barPill { background: rgba(255,255,255,0.38); }
 
   .dim-sleep #time { color: #a8a8a8; }
   .dim-sleep.style-flip .tile { background: #000000; border-color: rgba(255,255,255,0.04); }
-  .dim-sleep .colon .dot { background: #888888; }
+  .dim-sleep .colon .dot { background: rgba(255,255,255,0.16); }
   .dim-sleep #date, .dim-sleep #ampm { color: #666666; }
   .dim-sleep #sec { color: #8a6226; }
-  .dim-sleep #bar { background: rgba(255,255,255,0.09); }
-  .dim-sleep #barPill { background: #8a6226; }
+  .dim-sleep #bar { background: rgba(255,255,255,0.07); }
+  .dim-sleep #barPill { background: rgba(255,255,255,0.26); }
 
   /* Italic / slanted digits option (v17, optical nudge + slanted colon v18).
      skewX(-9deg) swings the top-right corner outward, so a tiny negative
