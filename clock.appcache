@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# v21 - 2027-01-01 dimmer colon + monochrome sliding bar pill (brightness only)
+# v22 - 2027-01-01 optional fullscreen toggle (shown only where Fullscreen API exists)
 
 CACHE:
 index.html

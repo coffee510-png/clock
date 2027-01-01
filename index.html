@@ -348,6 +348,7 @@
     <button type="button" class="btn" id="btn24">24시간</button>
     <button type="button" class="btn" id="btnSec">초: 끔</button>
     <button type="button" class="btn" id="btnDate">날짜: 끔</button>
+    <button type="button" class="btn" id="btnFs" style="display:none">전체화면: 끔</button>
     <button type="button" class="btn" id="btnDim">밝기: 보통</button>
   </div>
 
@@ -380,6 +381,8 @@
   var btnSec = document.getElementById('btnSec');
   var btnDate = document.getElementById('btnDate');
   var btnDim = document.getElementById('btnDim');
+  var btnFs = document.getElementById('btnFs');
+  var docEl = document.documentElement;
 
   function read(k, d) {
     try {
@@ -520,6 +523,72 @@
     return '끔';
   }
 
+  /* v22: optional fullscreen toggle for modern browsers (iPadOS 16.4+ Safari,
+     desktop Chrome/Firefox/Safari). The button ships hidden in the HTML and
+     is only shown when the Element Fullscreen API is actually available, so
+     the iOS 8.0.2 iPad and iPhone Safari never see it. Pure ES5. */
+  function fsRequestFn() {
+    if (!docEl) return null;
+    return docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen || null;
+  }
+  function fsExitFn() {
+    return document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen || document.msExitFullscreen || null;
+  }
+  function fsEnabledNow() {
+    if (!fsRequestFn()) return false;
+    if (typeof document.fullscreenEnabled !== 'undefined') return document.fullscreenEnabled === true;
+    if (typeof document.webkitFullscreenEnabled !== 'undefined') return document.webkitFullscreenEnabled === true;
+    if (typeof document.msFullscreenEnabled !== 'undefined') return document.msFullscreenEnabled === true;
+    return true;
+  }
+  function fsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+  }
+  function fsCall(fn, ctx) {
+    try {
+      var ret = fn.call(ctx);
+      if (ret && typeof ret['catch'] === 'function') {
+        ret['catch'](function () {});
+      }
+    } catch (e) {}
+  }
+  var fsShown = false;
+  function syncFs() {
+    if (!fsShown) return;
+    var on = !!fsElement();
+    setBtn(btnFs, '전체화면: ' + (on ? '켬' : '끔'), on);
+  }
+  function initFs() {
+    if (!btnFs) return;
+    fsShown = fsEnabledNow();
+    if (!fsShown) {
+      btnFs.style.display = 'none';
+      return;
+    }
+    btnFs.style.display = 'inline-block';
+    btnFs.onclick = function () {
+      try {
+        if (fsElement()) {
+          var ex = fsExitFn();
+          if (ex) fsCall(ex, document);
+        } else {
+          var rq = fsRequestFn();
+          if (rq) fsCall(rq, docEl);
+        }
+      } catch (e) {}
+      showHud();
+      window.setTimeout(syncFs, 60);
+      window.setTimeout(syncFs, 400);
+    };
+    if (document.addEventListener) {
+      document.addEventListener('fullscreenchange', syncFs, false);
+      document.addEventListener('webkitfullscreenchange', syncFs, false);
+      document.addEventListener('msfullscreenchange', syncFs, false);
+      document.addEventListener('fullscreenerror', syncFs, false);
+    }
+    syncFs();
+  }
+
   function applyUI() {
     setBtn(btnStyle, '스타일: ' + (state.style === 'flip' ? '플립' : '심플'), state.style === 'flip');
     setBtn(btnLayout, '배치: ' + (state.layout === 'row' ? '한 줄' : '2단'), state.layout === 'stack');
@@ -531,6 +600,7 @@
     setBtn(btnSec, '초: ' + secName(state.sec), state.sec !== '0');
     setBtn(btnDate, '날짜: ' + (state.date === '1' ? '켬' : '끔'), state.date === '1');
     setBtn(btnDim, '밝기: ' + (state.dim === 'normal' ? '보통' : (state.dim === 'night' ? '야간' : '취침')), state.dim !== 'normal');
+    syncFs();
 
     tick();
     layout();
@@ -687,6 +757,7 @@
   window.addEventListener('resize', handleRotate, false);
   window.addEventListener('orientationchange', handleRotate, false);
 
+  initFs();
   applyUI();
   setInterval(tick, 1000);
   setTimeout(function() {
